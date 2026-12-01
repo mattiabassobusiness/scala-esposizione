@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#241B20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Scala">
+<meta name="robots" content="noindex,nofollow">
+<title>Scala di esposizione</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--paper:#F1EBE5;--card:#fff;--ink:#241B20;--mut:#7C6F6A;--o:#FF6B00;--line:#E2D8D0}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);min-height:100vh;padding-bottom:110px;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+ -webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+
+header{position:sticky;top:0;z-index:40;background:var(--ink);color:#fff;
+ padding:calc(14px + env(safe-area-inset-top)) 16px 12px}
+header h1{font-weight:800;font-size:16px;letter-spacing:.04em;margin:0;text-transform:uppercase}
+.sub{font-size:12px;color:#B9AAA4;margin-top:3px}
+.sub b{color:var(--o);font-weight:700}
+.st{color:#8D7C76}
+.bar{height:4px;background:#3A2C31;border-radius:99px;margin-top:11px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--o);border-radius:99px;transition:width .35s}
+
+.hint{font-size:12.5px;line-height:1.45;color:var(--mut);padding:12px 16px 4px;margin:0}
+.hint b{color:var(--ink);font-weight:600}
+
+#list{padding:8px 12px 0;position:relative}
+.row{position:relative;display:flex;background:var(--card);border:1px solid var(--line);
+ border-radius:14px;margin-bottom:8px;transition:transform .18s cubic-bezier(.2,.7,.3,1),box-shadow .18s;
+ will-change:transform}
+.row.lift{box-shadow:0 14px 30px rgba(36,27,32,.22);z-index:30;transition:box-shadow .18s}
+.row.done{background:#FFF6EF;border-color:#FFD3AE}
+
+.grip{flex:0 0 44px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:5px;touch-action:none;cursor:grab;border-right:1px solid var(--line);border-radius:14px 0 0 14px}
+.grip .rk{font-size:11px;font-weight:700;color:var(--mut)}
+.grip .rungs{display:flex;flex-direction:column;gap:2.5px}
+.grip .rungs i{display:block;width:14px;height:2px;border-radius:2px;background:currentColor;opacity:.85}
+
+.body{flex:1;min-width:0;padding:12px 8px 12px 12px}
+.tag{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.06em;
+ text-transform:uppercase;color:var(--mut);margin-bottom:5px}
+.tag em{font-style:normal;padding:1px 5px;border-radius:4px;color:#fff;font-size:10px}
+.txt{font-size:14.5px;line-height:1.4;font-weight:500}
+.row.done .txt{color:#6E5F58}
+
+.tick{flex:0 0 66px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:2px;border:0;background:none;padding:8px 6px;cursor:pointer;border-radius:0 14px 14px 0;
+ touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.tick svg{display:block;transition:transform .12s}
+.tick:active svg{transform:scale(.9)}
+.tick .n{font-size:11px;font-weight:700;color:var(--mut)}
+.tick .n b{color:var(--o)}
+.tick:focus-visible{outline:2px solid var(--o);outline-offset:-2px}
+
+.tgt{display:flex;align-items:center;gap:10px;padding:16px 14px 0;font-size:12.5px;color:var(--mut)}
+.stp{display:flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:99px}
+.stp button{border:0;background:none;width:32px;height:32px;font-size:16px;font-weight:700;
+ color:var(--ink);cursor:pointer;border-radius:99px}
+.stp span{min-width:22px;text-align:center;font-weight:700;color:var(--ink);font-size:13px}
+
+.tools{display:flex;gap:8px;padding:14px 12px 0;flex-wrap:wrap}
+.chip{font:inherit;font-size:12.5px;font-weight:600;padding:8px 13px;border-radius:99px;
+ border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip.warn{color:#9E2B00;border-color:#EFCDBB}
+
+.add{padding:14px 12px 0;display:flex;gap:8px}
+.add input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 13px;border-radius:12px;
+ border:1px solid var(--line);background:#fff;color:var(--ink)}
+.add input:focus{outline:2px solid var(--o);outline-offset:-1px}
+.add button{border:0;background:var(--o);color:#fff;font:inherit;font-weight:700;font-size:14px;
+ padding:0 16px;border-radius:12px;cursor:pointer}
+
+.foot{padding:20px 16px 0;font-size:11.5px;line-height:1.5;color:#9A8C86}
+dialog{border:0;border-radius:16px;padding:16px;width:min(92vw,420px);background:#fff;color:var(--ink)}
+dialog::backdrop{background:rgba(36,27,32,.5)}
+dialog textarea{width:100%;height:150px;font-family:ui-monospace,Menlo,monospace;font-size:12px;
+ border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+dialog .rw{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Scala di esposizione</h1>
+  <div class="sub"><b id="tot">0</b> ripetizioni · <b id="dn">0</b> passi su <span id="all">0</span> consolidati <span class="st" id="st"></span></div>
+  <div class="bar"><i id="pb"></i></div>
+</header>
+
+<p class="hint"><b>Tocca il cerchio</b> per registrare una ripetizione. <b>Tieni premuto</b> per toglierne una. Trascina la maniglia a sinistra per rimettere i passi nel tuo ordine di difficoltà reale.</p>
+
+<div id="list"></div>
+
+<div class="tgt">Ripetizioni per consolidare
+  <span class="stp">
+    <button id="tm" aria-label="Meno">−</button><span class="mono" id="tv">5</span><button id="tp" aria-label="Più">+</button>
+  </span>
+</div>
+
+<div class="tools">
+  <button class="chip" id="hide">Nascondi i consolidati</button>
+  <button class="chip" id="exp">Esporta / importa</button>
+  <button class="chip warn" id="rst">Azzera tutto</button>
+</div>
+
+<div class="add">
+  <input id="draft" placeholder="Aggiungi un tuo passo" enterkeyhint="done">
+  <button id="addb">Aggiungi</button>
+</div>
+
+<p class="foot">Il passo è riuscito quando lo hai fatto, non quando l'altro reagisce bene. Sali di livello quando l'ansia iniziale si è più o meno dimezzata. Porta la scala alla tua terapeuta per tararla sui tuoi trigger.</p>
+
+<dialog id="dlg">
+  <div style="font-weight:700;margin-bottom:8px">Copia questo testo per salvare i tuoi dati, oppure incollane uno vecchio e premi Importa.</div>
+  <textarea id="ta"></textarea>
+  <div class="rw">
+    <button class="chip" id="imp">Importa</button>
+    <button class="chip on" id="cls">Chiudi</button>
+  </div>
+</dialog>
+
+<script>
+const KEY = "scala-esposizione-v1";
+
+const SEED = [
+ ["a1","Camminare in strada con lo sguardo all'altezza dei volti, 10 minuti",1,"20-30"],
+ ["a2","Stare al bar o su una panchina 15 minuti senza telefono",1,"20-30"],
+ ["a3","Contatto visivo di 1 secondo con 10 persone",1,"20-30"],
+ ["a4","Contatto visivo di 2 secondi più un cenno del capo",1,"20-30"],
+ ["b1","Sorridere a 5 sconosciuti incrociando lo sguardo",2,"30-40"],
+ ["b2","Dire buongiorno in ascensore, sulle scale, dal panettiere",2,"30-40"],
+ ["b3","Ringraziare guardando negli occhi: cassiere, barista, autista",2,"30-40"],
+ ["c1","Chiedere l'ora a uno sconosciuto",3,"40-50"],
+ ["c2","Chiedere un'indicazione stradale",3,"40-50"],
+ ["c3","Ordinare al bar aggiungendo una frase non necessaria",3,"40-50"],
+ ["c4","Chiedere un consiglio a un commesso e restare per tre battute",3,"40-50"],
+ ["d1","Commento situazionale a chi ti sta accanto in coda, 30 secondi",4,"50-60"],
+ ["d2","Domanda aperta di follow-up e conversazione di 2 minuti",4,"50-60"],
+ ["d3","Presentarti col nome in un contesto ricorrente",4,"50-60"],
+ ["d4","Entrare in una conversazione di gruppo con una domanda",4,"50-60"],
+ ["e1","Chiedere uno sconto assurdo in un negozio",5,"60-70"],
+ ["e2","Chiedere indicazioni per il posto in cui sei già",5,"60-70"],
+ ["e3","Ordinare qualcosa che non c'è nel menù",5,"60-70"],
+ ["e4","Farti dire no tre volte in una giornata, di proposito",5,"60-70"],
+ ["e5","Dire ad alta voce una battuta che può cadere nel vuoto",5,"60-70"],
+ ["f1","Complimento sincero non fisico, poi vai via",6,"70-85"],
+ ["f2","Complimento sincero, poi resta e fai una domanda",6,"70-85"],
+ ["f3","Cinque minuti con una persona che ti attrae, senza chiedere nulla",6,"70-85"],
+ ["f4","Chiedere Instagram o numero",6,"70-85"],
+ ["f5","Proporre un caffè o un drink sul momento",6,"70-85"]
+].map(a => ({id:a[0], t:a[1], lv:a[2], s:a[3]}));
+
+let S = { items: SEED.map(o => ({...o})), counts: {}, target: 5, hideDone: false };
+
+/* ---------- salvataggio ---------- */
+let canSave = true;
+function save(){
+  if(!canSave) return;
+  try{
+    localStorage.setItem(KEY, JSON.stringify(S));
+    const d = new Date();
+    st.textContent = "· salvato " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+  }catch(e){
+    canSave = false;
+    st.textContent = "· salvataggio non disponibile qui";
+  }
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      if(Array.isArray(d.items) && d.items.length) S.items = d.items;
+      if(d.counts) S.counts = d.counts;
+      if(d.target) S.target = d.target;
+      if(typeof d.hideDone === "boolean") S.hideDone = d.hideDone;
+    }
+  }catch(e){
+    canSave = false;
+    st.textContent = "· salvataggio non disponibile qui";
+  }
+}
+
+/* ---------- colore dei pioli ---------- */
+const C1=[255,196,138], C2=[255,107,0], C3=[138,38,0];
+const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+function rung(i,n){
+  const k = n<=1 ? 0 : i/(n-1);
+  const c = k<.5 ? mix(C1,C2,k/.5) : mix(C2,C3,(k-.5)/.5);
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
+
+/* ---------- render ---------- */
+const list = document.getElementById("list");
+const st = document.getElementById("st");
+const nodes = new Map();
+
+function render(){
+  list.innerHTML = "";
+  nodes.clear();
+  const n = S.items.length;
+  S.items.forEach((it, j) => {
+    const c = S.counts[it.id] || 0;
+    const done = c >= S.target;
+    if(S.hideDone && done) return;
+    const col = rung(j, n);
+    const R = 13, CIRC = 2*Math.PI*R, frac = Math.min(1, c/S.target);
+
+    const row = document.createElement("div");
+    row.className = "row" + (done ? " done" : "");
+    row.dataset.i = j;
+    row.innerHTML = `
+      <div class="grip" style="color:${col}" role="button" aria-label="Sposta">
+        <span class="rk mono">${j+1}</span>
+        <span class="rungs"><i></i><i></i><i></i></span>
+      </div>
+      <div class="body">
+        <div class="tag"><em style="background:${col}">${it.lv ? "L"+it.lv : "MIO"}</em> SUDS ${it.s}</div>
+        <div class="txt"></div>
+      </div>
+      <button class="tick" aria-label="${c} ripetizioni su ${S.target}, tocca per aggiungere">
+        <svg width="34" height="34" viewBox="0 0 34 34">
+          <circle cx="17" cy="17" r="${R}" fill="${done?"#FF6B00":"#fff"}" stroke="${done?"#FF6B00":"#DCD1C9"}" stroke-width="2.5"/>
+          ${(!done && c>0) ? `<circle cx="17" cy="17" r="${R}" fill="none" stroke="#FF6B00" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${frac*CIRC} ${CIRC}" transform="rotate(-90 17 17)"/>` : ""}
+          ${done ? `<path d="M11.5 17.4l3.6 3.6 7-7.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
+        </svg>
+        <span class="n mono"><b>${c}</b>/${S.target}</span>
+      </button>`;
+    row.querySelector(".txt").textContent = it.t;
+    row.querySelector(".grip").addEventListener("pointerdown", e => startDrag(e, j));
+    bindTick(row.querySelector(".tick"), it.id);
+    list.appendChild(row);
+    nodes.set(j, row);
+  });
+
+  const tot = Object.values(S.counts).reduce((a,b)=>a+b,0);
+  const dn = S.items.filter(i => (S.counts[i.id]||0) >= S.target).length;
+  document.getElementById("tot").textContent = tot;
+  document.getElementById("dn").textContent = dn;
+  document.getElementById("all").textContent = n;
+  document.getElementById("pb").style.width = (n ? dn/n*100 : 0) + "%";
+  document.getElementById("tv").textContent = S.target;
+  document.getElementById("hide").textContent = S.hideDone ? "Mostra i consolidati" : "Nascondi i consolidati";
+  document.getElementById("hide").classList.toggle("on", S.hideDone);
+}
+
+/* ---------- contatore: tap = +1, pressione lunga = -1 ---------- */
+function bindTick(btn, id){
+  let timer = null, long = false;
+  btn.addEventListener("pointerdown", () => {
+    long = false;
+    timer = setTimeout(() => {
+      long = true;
+      S.counts[id] = Math.max(0, (S.counts[id]||0) - 1);
+      if(navigator.vibrate) navigator.vibrate(12);
+      save(); render();
+    }, 450);
+  });
+  btn.addEventListener("pointerup", () => {
+    clearTimeout(timer);
+    if(!long){ S.counts[id] = (S.counts[id]||0) + 1; save(); render(); }
+  });
+  const off = () => { clearTimeout(timer); };
+  btn.addEventListener("pointerleave", off);
+  btn.addEventListener("pointercancel", off);
+  btn.addEventListener("contextmenu", e => e.preventDefault());
+}
+
+/* ---------- trascinamento ---------- */
+let drag = null;
+function startDrag(e, index){
+  e.preventDefault();
+  const rects = [];
+  nodes.forEach((el, j) => rects[j] = el.getBoundingClientRect());
+  const r = rects[index];
+  if(!r) return;
+  drag = { index, over: index, y0: e.clientY, h: r.height + 8, rects };
+  const el = nodes.get(index);
+  el.classList.add("lift");
+  el.setPointerCapture(e.pointerId);
+  el.addEventListener("pointermove", onMove);
+  el.addEventListener("pointerup", endDrag);
+  el.addEventListener("pointercancel", endDrag);
+  if(navigator.vibrate) navigator.vibrate(8);
+}
+function onMove(e){
+  if(!drag) return;
+  const dy = e.clientY - drag.y0;
+  const r = drag.rects[drag.index];
+  const center = r.top + r.height/2 + dy;
+  let over = drag.index;
+  drag.rects.forEach((o, j) => {
+    if(!o || j === drag.index) return;
+    const mid = o.top + o.height/2;
+    if(j < drag.index && center < mid) over = Math.min(over, j);
+    if(j > drag.index && center > mid) over = Math.max(over, j);
+  });
+  drag.over = over;
+  nodes.forEach((el, j) => {
+    let t = 0;
+    if(j === drag.index) t = dy;
+    else if(drag.index < over && j > drag.index && j <= over) t = -drag.h;
+    else if(drag.index > over && j < drag.index && j >= over) t = drag.h;
+    el.style.transform = `translateY(${t}px)` + (j === drag.index ? " scale(1.015)" : "");
+  });
+  const m = 90;
+  if(e.clientY < m) window.scrollBy(0, -14);
+  else if(e.clientY > window.innerHeight - m) window.scrollBy(0, 14);
+}
+function endDrag(){
+  if(!drag) return;
+  const {index, over} = drag;
+  const el = nodes.get(index);
+  el.removeEventListener("pointermove", onMove);
+  el.removeEventListener("pointerup", endDrag);
+  el.removeEventListener("pointercancel", endDrag);
+  drag = null;
+  if(over !== index) S.items.splice(over, 0, S.items.splice(index, 1)[0]);
+  nodes.forEach(n => n.style.transform = "");
+  save(); render();
+}
+
+/* ---------- controlli ---------- */
+document.getElementById("tm").onclick = () => { S.target = Math.max(1, S.target-1); save(); render(); };
+document.getElementById("tp").onclick = () => { S.target = Math.min(20, S.target+1); save(); render(); };
+document.getElementById("hide").onclick = () => { S.hideDone = !S.hideDone; save(); render(); };
+document.getElementById("addb").onclick = addStep;
+document.getElementById("draft").addEventListener("keydown", e => { if(e.key === "Enter") addStep(); });
+function addStep(){
+  const i = document.getElementById("draft");
+  const t = i.value.trim();
+  if(!t) return;
+  S.items.push({ id: "u" + Date.now(), t, lv: 0, s: "—" });
+  i.value = ""; i.blur();
+  save(); render();
+}
+document.getElementById("rst").onclick = function(){
+  if(this.dataset.armed){
+    S = { items: SEED.map(o => ({...o})), counts: {}, target: 5, hideDone: false };
+    delete this.dataset.armed;
+    this.textContent = "Azzera tutto";
+    save(); render();
+  } else {
+    this.dataset.armed = "1";
+    this.textContent = "Tocca di nuovo per azzerare";
+    setTimeout(() => { delete this.dataset.armed; this.textContent = "Azzera tutto"; }, 4000);
+  }
+};
+
+const dlg = document.getElementById("dlg"), ta = document.getElementById("ta");
+document.getElementById("exp").onclick = () => { ta.value = JSON.stringify(S); dlg.showModal(); };
+document.getElementById("cls").onclick = () => dlg.close();
+document.getElementById("imp").onclick = () => {
+  try{
+    const d = JSON.parse(ta.value);
+    if(Array.isArray(d.items) && d.items.length){
+      S = { items: d.items, counts: d.counts || {}, target: d.target || 5, hideDone: !!d.hideDone };
+      save(); render(); dlg.close();
+    }
+  }catch(e){ alert("Il testo incollato non è valido. Copia tutto, dalla graffa iniziale a quella finale."); }
+};
+
+load();
+render();
+save();
+</script>
+</body>
+</html>
