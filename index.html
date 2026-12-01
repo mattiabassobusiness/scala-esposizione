@@ -46,7 +46,11 @@ header h1{font-weight:800;font-size:16px;letter-spacing:.04em;margin:0;text-tran
 .body{flex:1;min-width:0;padding:12px 8px 12px 12px}
 .tag{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.06em;
  text-transform:uppercase;color:var(--mut);margin-bottom:5px}
-.tag em{font-style:normal;padding:1px 5px;border-radius:4px;color:#fff;font-size:10px}
+.ed{margin-left:auto;display:flex;align-items:center;justify-content:center;
+ width:34px;height:26px;margin:-6px -6px -6px 0;color:#C3B7B0;cursor:pointer;
+ transition:color .15s}
+.ed:active,.ed:focus-visible{color:var(--o);outline:none}
+.row.done .ed{color:#E0C4AE}
 .txt{font-size:14.5px;line-height:1.4;font-weight:500}
 .row.done .txt{color:#6E5F58}
 
@@ -83,7 +87,15 @@ dialog{border:0;border-radius:16px;padding:16px;width:min(92vw,420px);background
 dialog::backdrop{background:rgba(36,27,32,.5)}
 dialog textarea{width:100%;height:150px;font-family:ui-monospace,Menlo,monospace;font-size:12px;
  border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
-dialog .rw{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
+dialog .rw{display:flex;gap:8px;margin-top:10px;justify-content:flex-end;flex-wrap:wrap}
+dialog .rw.col{flex-direction:column;align-items:stretch}
+dialog h3{margin:0 0 8px;font-size:15px}
+dialog label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;
+ letter-spacing:.06em;color:var(--mut);margin:10px 0 4px}
+dialog input,dialog .ta2{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;
+ border:1px solid var(--line);background:#fff;color:var(--ink)}
+.ta2{height:88px;resize:vertical;font-family:inherit!important;font-size:15px!important}
+dialog p.note{font-size:12px;line-height:1.45;color:var(--mut);margin:4px 0 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -95,7 +107,7 @@ dialog .rw{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
   <div class="bar"><i id="pb"></i></div>
 </header>
 
-<p class="hint"><b>Tocca il cerchio</b> per registrare una ripetizione. <b>Tieni premuto</b> per toglierne una. Trascina la maniglia a sinistra per rimettere i passi nel tuo ordine di difficoltà reale.</p>
+<p class="hint"><b>Tocca il cerchio</b> per registrare una ripetizione, <b>tieni premuto</b> per toglierne una. Trascina la maniglia a sinistra per rimettere i passi nel tuo ordine di difficoltà reale. La <b>penna</b> serve a cambiare o eliminare un passo.</p>
 
 <div id="list"></div>
 
@@ -108,7 +120,7 @@ dialog .rw{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
 <div class="tools">
   <button class="chip" id="hide">Nascondi i consolidati</button>
   <button class="chip" id="exp">Esporta / importa</button>
-  <button class="chip warn" id="rst">Azzera tutto</button>
+  <button class="chip warn" id="rst">Azzera</button>
 </div>
 
 <div class="add">
@@ -119,12 +131,41 @@ dialog .rw{display:flex;gap:8px;margin-top:10px;justify-content:flex-end}
 <p class="foot">Il passo è riuscito quando lo hai fatto, non quando l'altro reagisce bene. Sali di livello quando l'ansia iniziale si è più o meno dimezzata. Porta la scala alla tua terapeuta per tararla sui tuoi trigger.</p>
 
 <dialog id="dlg">
-  <div style="font-weight:700;margin-bottom:8px">Copia questo testo per salvare i tuoi dati, oppure incollane uno vecchio e premi Importa.</div>
-  <textarea id="ta"></textarea>
+  <h3>Esporta / importa</h3>
+  <div class="rw" style="justify-content:flex-start;margin:0 0 8px">
+    <button class="chip" id="exScale">Solo la scala</button>
+    <button class="chip" id="exAll">Scala + conteggi</button>
+  </div>
+  <p class="note" id="exNote">Scegli cosa esportare, poi copia il testo. Per caricare una scala ricevuta da qualcun altro, incolla qui il suo testo e premi Importa.</p>
+  <textarea id="ta" placeholder="Incolla qui il testo da importare"></textarea>
   <div class="rw">
     <button class="chip" id="imp">Importa</button>
     <button class="chip on" id="cls">Chiudi</button>
   </div>
+</dialog>
+
+<dialog id="edlg">
+  <h3 id="edTitle">Modifica il passo</h3>
+  <label for="edT">Testo del passo</label>
+  <textarea id="edT" class="ta2"></textarea>
+  <label for="edS">Etichetta SUDS (facoltativa)</label>
+  <input id="edS" placeholder="es. 40-50">
+  <div class="rw">
+    <button class="chip warn" id="edDel">Elimina</button>
+    <button class="chip" id="edCancel">Annulla</button>
+    <button class="chip on" id="edSave">Salva</button>
+  </div>
+</dialog>
+
+<dialog id="rdlg">
+  <h3>Cosa vuoi azzerare?</h3>
+  <div class="rw col">
+    <button class="chip" id="rzCounts">Solo i conteggi, lascia la scala com'è</button>
+    <button class="chip" id="rzEmpty">Svuota la scala e riparti da zero</button>
+    <button class="chip" id="rzSeed">Ripristina la scala iniziale</button>
+    <button class="chip on" id="rzCancel">Annulla</button>
+  </div>
+  <p class="note">Le operazioni non si possono annullare. Se ci tieni ai conteggi, esportali prima.</p>
 </dialog>
 
 <script>
@@ -223,7 +264,7 @@ function render(){
         <span class="rungs"><i></i><i></i><i></i></span>
       </div>
       <div class="body">
-        <div class="tag"><em style="background:${col}">${it.lv ? "L"+it.lv : "MIO"}</em> SUDS ${it.s}</div>
+        <div class="tag">${it.s && it.s !== "—" ? "SUDS "+it.s : ""}<span class="ed" role="button" tabindex="0" aria-label="Modifica o elimina questo passo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></span></div>
         <div class="txt"></div>
       </div>
       <button class="tick" aria-label="${c} ripetizioni su ${S.target}, tocca per aggiungere">
@@ -236,10 +277,17 @@ function render(){
       </button>`;
     row.querySelector(".txt").textContent = it.t;
     row.querySelector(".grip").addEventListener("pointerdown", e => startDrag(e, j));
+    const edBtn = row.querySelector(".ed");
+    edBtn.addEventListener("click", () => openEdit(it.id));
+    edBtn.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openEdit(it.id); } });
     bindTick(row.querySelector(".tick"), it.id);
     list.appendChild(row);
     nodes.set(j, row);
   });
+
+  if(!S.items.length){
+    list.innerHTML = '<p class="hint" style="padding:18px 6px">La scala è vuota. Aggiungi il primo passo dal campo in fondo, oppure importa una scala già pronta da «Esporta / importa».</p>';
+  }
 
   const tot = Object.values(S.counts).reduce((a,b)=>a+b,0);
   const dn = S.items.filter(i => (S.counts[i.id]||0) >= S.target).length;
@@ -342,30 +390,82 @@ function addStep(){
   i.value = ""; i.blur();
   save(); render();
 }
-document.getElementById("rst").onclick = function(){
+/* ---------- modifica / eliminazione di un passo ---------- */
+const edlg = document.getElementById("edlg"), edT = document.getElementById("edT"), edS = document.getElementById("edS");
+let editing = null;
+function openEdit(id){
+  const it = S.items.find(o => o.id === id);
+  if(!it) return;
+  editing = id;
+  edT.value = it.t;
+  edS.value = (it.s && it.s !== "—") ? it.s : "";
+  edlg.showModal();
+}
+document.getElementById("edCancel").onclick = () => { editing = null; edlg.close(); };
+document.getElementById("edSave").onclick = () => {
+  const it = S.items.find(o => o.id === editing);
+  if(it){
+    const t = edT.value.trim();
+    if(!t){ alert("Il testo del passo non può restare vuoto."); return; }
+    it.t = t;
+    it.s = edS.value.trim() || "—";
+  }
+  editing = null; edlg.close(); save(); render();
+};
+document.getElementById("edDel").onclick = function(){
   if(this.dataset.armed){
-    S = { items: SEED.map(o => ({...o})), counts: {}, target: 5, hideDone: false };
-    delete this.dataset.armed;
-    this.textContent = "Azzera tutto";
-    save(); render();
+    S.items = S.items.filter(o => o.id !== editing);
+    delete S.counts[editing];
+    delete this.dataset.armed; this.textContent = "Elimina";
+    editing = null; edlg.close(); save(); render();
   } else {
     this.dataset.armed = "1";
-    this.textContent = "Tocca di nuovo per azzerare";
-    setTimeout(() => { delete this.dataset.armed; this.textContent = "Azzera tutto"; }, 4000);
+    this.textContent = "Tocca di nuovo per eliminare";
+    setTimeout(() => { delete this.dataset.armed; this.textContent = "Elimina"; }, 4000);
   }
 };
 
+/* ---------- esporta / importa ---------- */
 const dlg = document.getElementById("dlg"), ta = document.getElementById("ta");
-document.getElementById("exp").onclick = () => { ta.value = JSON.stringify(S); dlg.showModal(); };
+const exNote = document.getElementById("exNote");
+document.getElementById("exp").onclick = () => { ta.value = ""; dlg.showModal(); };
 document.getElementById("cls").onclick = () => dlg.close();
+document.getElementById("exScale").onclick = () => {
+  ta.value = JSON.stringify({ v:1, items: S.items, target: S.target });
+  exNote.textContent = "Questa è solo la scala, senza nessun conteggio: è il testo da passare a un'altra persona.";
+  ta.select();
+};
+document.getElementById("exAll").onclick = () => {
+  ta.value = JSON.stringify({ v:1, items: S.items, counts: S.counts, target: S.target, hideDone: S.hideDone });
+  exNote.textContent = "Questo è il backup completo, conteggi inclusi: tienilo da parte o usalo per passare a un altro dispositivo.";
+  ta.select();
+};
 document.getElementById("imp").onclick = () => {
-  try{
-    const d = JSON.parse(ta.value);
-    if(Array.isArray(d.items) && d.items.length){
-      S = { items: d.items, counts: d.counts || {}, target: d.target || 5, hideDone: !!d.hideDone };
-      save(); render(); dlg.close();
-    }
-  }catch(e){ alert("Il testo incollato non è valido. Copia tutto, dalla graffa iniziale a quella finale."); }
+  let d;
+  try{ d = JSON.parse(ta.value); }
+  catch(e){ alert("Il testo incollato non è valido. Copialo tutto, dalla graffa iniziale a quella finale."); return; }
+  if(!Array.isArray(d.items)){ alert("In questo testo non c'è nessuna scala."); return; }
+  const hasCounts = d.counts && typeof d.counts === "object";
+  if(!hasCounts && Object.values(S.counts).some(n => n > 0)
+     && !confirm("Stai importando una scala senza conteggi. I conteggi dei passi che non esistono nella nuova scala andranno persi. Procedo?")) return;
+  S.items = d.items;
+  S.counts = hasCounts ? d.counts : S.counts;
+  S.target = d.target || 5;
+  if(hasCounts) S.hideDone = !!d.hideDone;
+  const ids = new Set(S.items.map(o => o.id));
+  Object.keys(S.counts).forEach(k => { if(!ids.has(k)) delete S.counts[k]; });
+  save(); render(); dlg.close();
+};
+
+/* ---------- azzeramenti ---------- */
+const rdlg = document.getElementById("rdlg");
+document.getElementById("rst").onclick = () => rdlg.showModal();
+document.getElementById("rzCancel").onclick = () => rdlg.close();
+document.getElementById("rzCounts").onclick = () => { S.counts = {}; rdlg.close(); save(); render(); };
+document.getElementById("rzEmpty").onclick = () => { S.items = []; S.counts = {}; rdlg.close(); save(); render(); };
+document.getElementById("rzSeed").onclick = () => {
+  S = { items: SEED.map(o => ({...o})), counts: {}, target: 5, hideDone: false };
+  rdlg.close(); save(); render();
 };
 
 load();
